@@ -10,9 +10,9 @@ public final class ChatSystem {
             ChatFormatting.BLUE + ChatFormatting.BOLD.toString() + "["
                     + ChatFormatting.GOLD + ChatFormatting.BOLD + "SP"
                     + ChatFormatting.BLUE + ChatFormatting.BOLD + "]"
-                    + ChatFormatting.WHITE + ChatFormatting.BOLD + " "; // [SP] (SmartPassword)
+                    + ChatFormatting.WHITE + ChatFormatting.BOLD + " ";
 
-    private boolean internalCommand = false;
+    private boolean internalCommand;
 
     public void chat(String message) {
         Minecraft minecraft = Minecraft.getInstance();

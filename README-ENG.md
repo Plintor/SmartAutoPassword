@@ -4,7 +4,7 @@ The mod remembers your server password and then enters it for you with a command
 
 ## What's new in 0.8
 
-- Updated to Minecraft 1.20.1
+- Updated to Minecraft 1.20.4
 - Commands now start with `/`, and Tab autocomplete works.
 - Added languages. You can add your own language.
 - Passwords and settings live in `config/SmartAutoPassword`.

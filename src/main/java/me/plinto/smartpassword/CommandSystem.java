@@ -104,8 +104,7 @@ public final class CommandSystem {
                     if (!chatSystem.isInternalCommand()) {
                         mod.rememberPassword(StringArgumentType.getString(ctx, "args"));
                     }
-                    // Let the original command reach the server. ClientCommandHandler treats
-                    // this built-in exception as "unknown command" and passes it through.
+                    // Re-throw as "unknown command" so the client forwards it to the server.
                     throw CommandSyntaxException.BUILT_IN_EXCEPTIONS.dispatcherUnknownCommand().create();
                 })));
     }

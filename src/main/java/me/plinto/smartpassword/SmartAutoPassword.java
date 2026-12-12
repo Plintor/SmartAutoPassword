@@ -13,18 +13,19 @@ import net.minecraftforge.fml.loading.FMLPaths;
 public class SmartAutoPassword {
     private final FileSystem fileSystem;
     private final ConfigSystem configSystem;
-    private final ChatSystem chatSystem = new ChatSystem();
+    private final ChatSystem chatSystem;
     private final LangSystem langSystem;
     private final PasswordLogic passwordLogic;
     private final CommandSystem commandSystem;
 
-    public SmartAutoPassword() {
+    public SmartAutoPassword(FMLJavaModLoadingContext context) {
         fileSystem = new FileSystem(FMLPaths.CONFIGDIR.get().resolve(FileSystem.STORAGE_FOLDER));
         configSystem = new ConfigSystem(fileSystem.storageDir());
+        chatSystem = new ChatSystem();
         langSystem = new LangSystem(configSystem, chatSystem, fileSystem);
         passwordLogic = new PasswordLogic(fileSystem, chatSystem, langSystem);
         commandSystem = new CommandSystem(this, chatSystem);
-        FMLJavaModLoadingContext.get().getModEventBus().addListener(this::setup);
+        context.getModEventBus().addListener(this::setup);
     }
 
     private void setup(FMLClientSetupEvent event) {
@@ -52,10 +53,6 @@ public class SmartAutoPassword {
     void toggleEnabled() {
         boolean enabled = configSystem.toggleEnabled();
         chatSystem.chat(langSystem.current().get(enabled ? Lang.Key.TOGGLE_ON : Lang.Key.TOGGLE_OFF));
-    }
-
-    public static String checkserver(String server) {
-        return PasswordLogic.checkserver(server);
     }
 
     void showHelp() {

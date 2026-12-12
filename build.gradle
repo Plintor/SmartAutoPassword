@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '0.8-1.20.1-Forge'
+version = '0.8-1.20.4-Forge'
 group = 'me.plinto.smartpassword'
 
 base {
@@ -13,16 +13,14 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
-println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
-    mappings channel: 'official', version: '1.20.1'
+    mappings channel: 'official', version: '1.20.4'
 
     runs {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'smartpassword'
             mods {
                 smartpassword {
                     source sourceSets.main
@@ -34,31 +32,6 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'smartpassword'
-            mods {
-                smartpassword {
-                    source sourceSets.main
-                }
-            }
-        }
-
-        gameTestServer {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'smartpassword'
-            mods {
-                smartpassword {
-                    source sourceSets.main
-                }
-            }
-        }
-
-        data {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            args '--mod', 'smartpassword', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             mods {
                 smartpassword {
                     source sourceSets.main
@@ -68,37 +41,12 @@ minecraft {
     }
 }
 
-sourceSets.main.resources { srcDir 'src/generated/resources' }
-
-repositories {
-    // Put repositories for dependencies here
-    // ForgeGradle automatically adds the Forge maven and Maven Central for you
-
-    // If you have mod jar dependencies in ./libs, you can declare them as a repository like so:
-    // flatDir {
-    //     dir 'libs'
-    // }
-}
-
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.20.1-47.3.0'
-}
-
-jar {
-//    manifest {
-//        attributes([
-//                "Specification-Title"     : "smartpassword",
-//                "Specification-Vendor"    : "smartpasswordsareus",
-//                "Specification-Version"   : "1", // We are version 1 of ourselves
-//                "Implementation-Title"    : project.name,
-//                "Implementation-Version"  : project.jar.archiveVersion,
-//                "Implementation-Vendor"   : "smartpasswordsareus",
-//                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
-//        ])
-//    }
+    minecraft 'net.minecraftforge:forge:1.20.4-49.2.13'
 }
 
 jar.finalizedBy('reobfJar')
+
 publishing {
     publications {
         mavenJava(MavenPublication) {
@@ -112,7 +60,6 @@ publishing {
     }
 }
 
-
 tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+    options.encoding = 'UTF-8'
 }

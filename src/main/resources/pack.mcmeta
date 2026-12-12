@@ -1,7 +1,6 @@
 {
     "pack": {
         "description": "SmartAutoPassword resources",
-        "pack_format": 15,
-        "_comment": "Resource pack format for Minecraft 1.20.1."
+        "pack_format": 22
     }
 }

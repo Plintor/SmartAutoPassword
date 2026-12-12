@@ -8,13 +8,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 public final class PasswordLogic {
-    private static final long ChatCooldownMS = 10_000L; // 10 sec
+    private static final long ChatCooldownMS = 10_000L;
+    private static final long ChatDelayMS = 200L;
 
     private final FileSystem fileSystem;
     private final ChatSystem chatSystem;
     private final LangSystem langSystem;
     private String pendingPassword = "";
-    private long lastChatAutoLogin = 0L;
+    private long lastChatAutoLogin;
 
     public PasswordLogic(FileSystem fileSystem, ChatSystem chatSystem, LangSystem langSystem) {
         this.fileSystem = fileSystem;
@@ -49,14 +50,7 @@ public final class PasswordLogic {
             return;
         }
 
-        String nick = mc().player.getGameProfile().getName();
-        String encrypted = fileSystem.getSavedPassword(nick, getServerKey());
-        if (encrypted == null) {
-            chatSystem.chat(lang().get(Lang.Key.NOT_FOUND_SERVER));
-            return;
-        }
-
-        String password = EncryptSystem.decrypt(encrypted);
+        String password = savedPassword();
         if (password.isEmpty()) {
             chatSystem.chat(lang().get(Lang.Key.NOT_FOUND_SERVER));
             return;
@@ -84,20 +78,14 @@ public final class PasswordLogic {
             return;
         }
 
-        String nick = mc().player.getGameProfile().getName();
-        String encrypted = fileSystem.getSavedPassword(nick, getServerKey());
-        if (encrypted == null) {
-            return;
-        }
-
-        String password = EncryptSystem.decrypt(encrypted);
+        String password = savedPassword();
         if (password.isEmpty()) {
             return;
         }
 
         lastChatAutoLogin = now;
-        CompletableFuture.delayedExecutor(200, TimeUnit.MILLISECONDS).execute(() ->
-                Minecraft.getInstance().execute(() -> {
+        CompletableFuture.delayedExecutor(ChatDelayMS, TimeUnit.MILLISECONDS)
+                .execute(() -> mc().execute(() -> {
                     if (isOnServer()) {
                         chatSystem.sendServerCommand("login " + password);
                     }
@@ -178,6 +166,16 @@ public final class PasswordLogic {
         return mc().getCurrentServer() != null && mc().player != null;
     }
 
+    private String savedPassword() {
+        if (mc().player == null) {
+            return "";
+        }
+
+        String nick = mc().player.getGameProfile().getName();
+        String encrypted = fileSystem.getSavedPassword(nick, getServerKey());
+        return encrypted == null ? "" : EncryptSystem.decrypt(encrypted);
+    }
+
     private boolean checkIsOnServer() {
         if (mc().getCurrentServer() == null) {
             chatSystem.chat(lang().get(Lang.Key.NO_SERVER));
@@ -194,14 +192,15 @@ public final class PasswordLogic {
     }
 
     public static String checkserver(String server) {
-        String s = server.toLowerCase();
-        if (s.contains("2b2t.org.ru")
-                || s.contains("mc.2b2t.org.ru")
-                || s.contains("2b2t.org.ua")
-                || s.contains("novosib.2b2t.org.ru")
-                || s.contains("staging.2b2t.org.ru")) {
-            return "2bru"; // Removed the non-working 2bru domains
-        }// F 6g6s :( 
+        String lower = server.toLowerCase(Locale.ROOT);
+        if (lower.contains("2b2t.org.ru")
+                || lower.contains("mc.2b2t.org.ru")
+                || lower.contains("2b2t.org.ua")
+                || lower.contains("novosib.2b2t.org.ru")
+                || lower.contains("staging.2b2t.org.ru")) {
+            return "2bru";
+            // F 6g6s :(
+        }
         return server;
     }
 

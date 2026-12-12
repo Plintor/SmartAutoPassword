@@ -12,7 +12,7 @@ public final class ConfigSystem {
     public static final String CONFIG_FILE = "config.ap";
 
     private final Path storageDir;
-    private boolean enabled = false;
+    private boolean enabled;
     private Lang lang = Lang.defaultLang();
 
     public ConfigSystem(Path storageDir) {

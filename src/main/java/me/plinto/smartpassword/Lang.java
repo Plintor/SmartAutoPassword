@@ -24,8 +24,8 @@ public final class Lang {
     private static final String[] BUILTIN_CODES = {"en", "fr", "de", "ru", "uk", "pl", "es"};
 
     private static final Map<String, Lang> REGISTRY = new LinkedHashMap<>();
-    private static boolean loaded = false;
-    private static Path customDir = null;
+    private static boolean loaded;
+    private static Path customDir;
 
     private final String code;
     private final String displayName;
@@ -354,12 +354,9 @@ public final class Lang {
         INVALID_LENGTH,
         SAVED,
         ALREADY_SAVED,
-        REMINDER_SAVED,
-        ERROR_NO_LOGIN,
         NOT_SAVED,
         ASK_SAVE,
         NEED_LOGIN,
-        NO_PASSWORD_ACCOUNT,
         NO_SERVER,
         LANG_SET,
         LANG_UNKNOWN,
