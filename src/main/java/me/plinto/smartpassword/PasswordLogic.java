@@ -3,12 +3,18 @@ package me.plinto.smartpassword;
 import net.minecraft.client.Minecraft;
 
 import java.security.SecureRandom;
+import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 public final class PasswordLogic {
+    private static final long ChatCooldownMS = 10_000L; // 10 sec
+
     private final FileSystem fileSystem;
     private final ChatSystem chatSystem;
     private final LangSystem langSystem;
     private String pendingPassword = "";
+    private long lastChatAutoLogin = 0L;
 
     public PasswordLogic(FileSystem fileSystem, ChatSystem chatSystem, LangSystem langSystem) {
         this.fileSystem = fileSystem;
@@ -57,6 +63,45 @@ public final class PasswordLogic {
         }
 
         chatSystem.sendServerCommand("login " + password);
+    }
+
+    public void autoLoginFromChat(String message) {
+        if (message == null || message.isEmpty() || !isOnServer()) {
+            return;
+        }
+
+        String lower = message.toLowerCase(Locale.ROOT);
+        boolean loginPrompt = lower.contains("/login")
+                || lower.contains("/register")
+                || lower.contains("/reg")
+                || lower.contains("/l ");
+        if (!loginPrompt) {
+            return;
+        }
+
+        long now = System.currentTimeMillis();
+        if (now - lastChatAutoLogin < ChatCooldownMS) {
+            return;
+        }
+
+        String nick = mc().player.getGameProfile().getName();
+        String encrypted = fileSystem.getSavedPassword(nick, getServerKey());
+        if (encrypted == null) {
+            return;
+        }
+
+        String password = EncryptSystem.decrypt(encrypted);
+        if (password.isEmpty()) {
+            return;
+        }
+
+        lastChatAutoLogin = now;
+        CompletableFuture.delayedExecutor(200, TimeUnit.MILLISECONDS).execute(() ->
+                Minecraft.getInstance().execute(() -> {
+                    if (isOnServer()) {
+                        chatSystem.sendServerCommand("login " + password);
+                    }
+                }));
     }
 
     public void registerRandom(String lengthArg) {
@@ -127,6 +172,10 @@ public final class PasswordLogic {
     public void cancelSave() {
         pendingPassword = "";
         chatSystem.chat(lang().get(Lang.Key.NOT_SAVED));
+    }
+
+    private boolean isOnServer() {
+        return mc().getCurrentServer() != null && mc().player != null;
     }
 
     private boolean checkIsOnServer() {

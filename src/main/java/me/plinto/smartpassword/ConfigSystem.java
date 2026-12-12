@@ -45,6 +45,10 @@ public final class ConfigSystem {
         return enabled;
     }
 
+    public boolean isEnabled() {
+        return enabled;
+    }
+
     public Lang lang() {
         return lang;
     }

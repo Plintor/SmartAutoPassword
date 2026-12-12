@@ -4,10 +4,11 @@ The mod remembers your server password and then enters it for you with a command
 
 ## What's new in 0.8
 
-- Updated to Minecraft 1.19.2
+- Updated to Minecraft 1.20.1
 - Commands now start with `/`, and Tab autocomplete works.
 - Added languages. You can add your own language.
 - Passwords and settings live in `config/SmartAutoPassword`.
+- Auto-login: when AutoPassword is on, the mod enters the saved password by itself as soon as the server sends a chat hint with `/login`, `/reg`, `/register` or `/l`.
 
 ## Commands
 
@@ -27,6 +28,12 @@ When you type `/login <password>` or `/register <password>` in chat, the mod rem
 Answer `/sap yes` to save it or `/sap no` to skip saving.
 
 If a password for this server is already saved, the mod will just say so.
+
+## Auto-login from server messages
+
+When AutoPassword is on (`/sap ap` or `/ap`) and a password is already saved for the current server, the mod watches chat. As soon as the server sends a message with a `/login`, `/reg`, `/register` or `/l` hint, the mod sends `/login <password>` by itself after 0.2 seconds.
+
+The mod does nothing if AutoPassword is off, no password is saved for the server, or you are not on a server yet. A repeated auto-login happens at most once every 10 seconds, so a failed login message cannot cause an endless loop.
 
 ## Languages
 

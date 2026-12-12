@@ -2,6 +2,7 @@ package me.plinto.smartpassword;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
 
 public final class ChatSystem {
@@ -30,13 +31,14 @@ public final class ChatSystem {
 
     public void sendServerCommand(String command) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player == null || minecraft.getConnection() == null) {
+        ClientPacketListener connection = minecraft.getConnection();
+        if (connection == null) {
             return;
         }
 
         internalCommand = true;
         try {
-            minecraft.player.commandSigned(command, Component.literal("/" + command));
+            connection.sendCommand(command);
         } finally {
             internalCommand = false;
         }
