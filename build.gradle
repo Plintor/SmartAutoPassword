@@ -14,7 +14,7 @@ plugins {
 apply plugin: 'net.minecraftforge.gradle'
 
 
-version = '0.7-1.18.2-Forge'
+version = '0.8-1.19.2-Forge'
 group = 'me.plinto.smartpassword'
 archivesBaseName = 'SmartAutoPassword'
 
@@ -23,16 +23,16 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 println "Java: ${System.getProperty 'java.version'}, JVM: ${System.getProperty 'java.vm.version'} (${System.getProperty 'java.vendor'}), Arch: ${System.getProperty 'os.arch'}"
 minecraft {
-    mappings channel: 'official', version: '1.18.2'
+    mappings channel: 'official', version: '1.19.2'
 
     runs {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'examplemod'
+            property 'forge.enabledGameTestNamespaces', 'smartpassword'
             mods {
-                examplemod {
+                smartpassword {
                     source sourceSets.main
                 }
             }
@@ -42,9 +42,9 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'examplemod'
+            property 'forge.enabledGameTestNamespaces', 'smartpassword'
             mods {
-                examplemod {
+                smartpassword {
                     source sourceSets.main
                 }
             }
@@ -54,9 +54,9 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            property 'forge.enabledGameTestNamespaces', 'examplemod'
+            property 'forge.enabledGameTestNamespaces', 'smartpassword'
             mods {
-                examplemod {
+                smartpassword {
                     source sourceSets.main
                 }
             }
@@ -66,9 +66,9 @@ minecraft {
             workingDirectory project.file('run')
             property 'forge.logging.markers', 'REGISTRIES'
             property 'forge.logging.console.level', 'debug'
-            args '--mod', 'examplemod', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+            args '--mod', 'smartpassword', '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
             mods {
-                examplemod {
+                smartpassword {
                     source sourceSets.main
                 }
             }
@@ -89,18 +89,18 @@ repositories {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.18.2-40.2.18'
+    minecraft 'net.minecraftforge:forge:1.19.2-43.2.0'
 }
 
 jar {
 //    manifest {
 //        attributes([
-//                "Specification-Title"     : "examplemod",
-//                "Specification-Vendor"    : "examplemodsareus",
+//                "Specification-Title"     : "smartpassword",
+//                "Specification-Vendor"    : "smartpasswordsareus",
 //                "Specification-Version"   : "1", // We are version 1 of ourselves
 //                "Implementation-Title"    : project.name,
 //                "Implementation-Version"  : project.jar.archiveVersion,
-//                "Implementation-Vendor"   : "examplemodsareus",
+//                "Implementation-Vendor"   : "smartpasswordsareus",
 //                "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
 //        ])
 //    }
