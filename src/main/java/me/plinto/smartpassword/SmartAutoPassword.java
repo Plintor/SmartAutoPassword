@@ -1,7 +1,7 @@
 package me.plinto.smartpassword;
 
-import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.client.event.SystemMessageReceivedEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -44,7 +44,7 @@ public class SmartAutoPassword {
     }
 
     @SubscribeEvent
-    public void onClientChatReceived(ClientChatReceivedEvent event) {
+    public void onSystemMessageReceived(SystemMessageReceivedEvent event) {
         if (configSystem.isEnabled()) {
             passwordLogic.autoLoginFromChat(event.getMessage().getString());
         }
