@@ -4,7 +4,7 @@ plugins {
     id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
 }
 
-version = '0.8-1.21.4-Forge'
+version = '0.8-1.21.5-Forge'
 group = 'me.plinto.smartpassword'
 
 base {
@@ -15,9 +15,9 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 minecraft {
-    mappings channel: 'official', version: '1.21.4'
+    mappings channel: 'official', version: '1.21.5'
 
-    // Forge 1.21.4 uses official mappings at runtime, so reobfuscation is no longer needed.
+    // Forge 1.21.5 uses official mappings at runtime, so reobfuscation is no longer needed.
     reobf = false
 
     runs {
@@ -39,7 +39,7 @@ minecraft {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.21.4-54.1.6'
+    minecraft 'net.minecraftforge:forge:1.21.5-55.1.18'
 
     // Mojang ships jopt-simple 5.0.4, but some transitive dependencies request 6.0+.
     implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
