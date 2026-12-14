@@ -2,8 +2,7 @@ package me.plinto.smartpassword;
 
 import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.client.event.SystemMessageReceivedEvent;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.eventbus.api.bus.BusGroup;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -25,29 +24,23 @@ public class SmartAutoPassword {
         langSystem = new LangSystem(configSystem, chatSystem, fileSystem);
         passwordLogic = new PasswordLogic(fileSystem, chatSystem, langSystem);
         commandSystem = new CommandSystem(this, chatSystem);
-        context.getModEventBus().addListener(this::setup);
+        BusGroup modBus = context.getModBusGroup();
+        FMLClientSetupEvent.getBus(modBus).addListener(this::setup);
     }
 
     private void setup(FMLClientSetupEvent event) {
-        MinecraftForge.EVENT_BUS.register(this);
+        RegisterClientCommandsEvent.BUS.addListener(e -> commandSystem.register(e.getDispatcher()));
+        SystemMessageReceivedEvent.BUS.addListener(e -> {
+            if (configSystem.isEnabled()) {
+                passwordLogic.autoLoginFromChat(e.getMessage().getString());
+            }
+        });
 
         fileSystem.ensureDirectories();
         Lang.reload(fileSystem.langDir());
         fileSystem.migrateLegacyFiles();
         configSystem.create();
         configSystem.load();
-    }
-
-    @SubscribeEvent
-    public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        commandSystem.register(event.getDispatcher());
-    }
-
-    @SubscribeEvent
-    public void onSystemMessageReceived(SystemMessageReceivedEvent event) {
-        if (configSystem.isEnabled()) {
-            passwordLogic.autoLoginFromChat(event.getMessage().getString());
-        }
     }
 
     void toggleEnabled() {
