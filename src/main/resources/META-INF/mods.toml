@@ -1,5 +1,5 @@
 modLoader = "javafml"
-loaderVersion = "[52,)"
+loaderVersion = "[54,)"
 license = "All rights reserved"
 clientSideOnly = true
 
@@ -13,13 +13,13 @@ description = '''Автоматически вводит пароли'''
 [[dependencies.smartpassword]]
 modId = "forge"
 mandatory = true
-versionRange = "[52,)"
+versionRange = "[54,)"
 ordering = "NONE"
 side = "BOTH"
 
 [[dependencies.smartpassword]]
 modId = "minecraft"
 mandatory = true
-versionRange = "[1.21.1,1.22)"
+versionRange = "[1.21.4,1.21.5)"
 ordering = "NONE"
 side = "BOTH"
