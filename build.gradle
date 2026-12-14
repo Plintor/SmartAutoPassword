@@ -1,10 +1,12 @@
 plugins {
+    id 'java'
+    id 'idea'
     id 'eclipse'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[6.0.24,6.2)'
+    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '0.8-1.21.6-Forge'
+version = '0.8-1.21.11-Forge'
 group = 'me.plinto.smartpassword'
 
 base {
@@ -15,31 +17,35 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 
 minecraft {
-    mappings channel: 'official', version: '1.21.6'
-
-    // Forge 1.21.6 uses official mappings at runtime, so reobfuscation is no longer needed.
-    reobf = false
+    mappings channel: 'official', version: '1.21.11'
 
     runs {
         configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            systemProperty 'forge.logging.console.level', 'debug'
         }
 
-        client {
-            property 'forge.enabledGameTestNamespaces', 'smartpassword'
+        register('client') {
+            systemProperty 'forge.enabledGameTestNamespaces', 'smartpassword'
         }
 
-        server {
-            property 'forge.enabledGameTestNamespaces', 'smartpassword'
+        register('server') {
+            systemProperty 'forge.enabledGameTestNamespaces', 'smartpassword'
             args '--nogui'
         }
     }
 }
 
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.21.6-56.0.9'
+    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.2.5')
 
     // Mojang ships jopt-simple 5.0.4, but some transitive dependencies request 6.0+.
     implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
@@ -53,18 +59,11 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/mcmodsrepo"
+            url = layout.projectDirectory.dir('mcmodsrepo').asFile.toURI()
         }
     }
 }
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-}
-
-// Keep classes and resources in a single directory, as the module system expects.
-sourceSets.each {
-    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
-    it.output.resourcesDir = dir
-    it.java.destinationDirectory = dir
 }

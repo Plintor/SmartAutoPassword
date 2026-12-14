@@ -34,7 +34,7 @@ public final class PasswordLogic {
         }
 
         String password = trimmed.split("\\s+")[0];
-        String nick = mc().player.getGameProfile().getName();
+        String nick = mc().player.getGameProfile().name();
         String server = getServerKey();
 
         if (!fileSystem.isSaved(nick, server)) {
@@ -97,7 +97,7 @@ public final class PasswordLogic {
             return;
         }
 
-        String nick = mc().player.getGameProfile().getName();
+        String nick = mc().player.getGameProfile().name();
         String server = getServerKey();
         if (fileSystem.isSaved(nick, server)) {
             chatSystem.chat(lang().get(Lang.Key.ALREADY_SAVED));
@@ -144,7 +144,7 @@ public final class PasswordLogic {
             return;
         }
 
-        String nick = mc().player.getGameProfile().getName();
+        String nick = mc().player.getGameProfile().name();
         String server = getServerKey();
         if (fileSystem.isSaved(nick, server)) {
             pendingPassword = "";
@@ -171,7 +171,7 @@ public final class PasswordLogic {
             return "";
         }
 
-        String nick = mc().player.getGameProfile().getName();
+        String nick = mc().player.getGameProfile().name();
         String encrypted = fileSystem.getSavedPassword(nick, getServerKey());
         return encrypted == null ? "" : EncryptSystem.decrypt(encrypted);
     }
