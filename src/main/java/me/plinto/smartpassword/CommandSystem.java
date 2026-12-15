@@ -3,8 +3,8 @@ package me.plinto.smartpassword;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.Commands;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
+import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.commands.SharedSuggestionProvider;
 
 public final class CommandSystem {
@@ -16,55 +16,55 @@ public final class CommandSystem {
         this.chatSystem = chatSystem;
     }
 
-    public void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("sap")
+    public void register(CommandDispatcher<FabricClientCommandSource> dispatcher) {
+        dispatcher.register(ClientCommandManager.literal("sap")
                 .executes(ctx -> {
                     mod.showHelp();
                     return 1;
                 })
-                .then(Commands.literal("ap").executes(ctx -> {
+                .then(ClientCommandManager.literal("ap").executes(ctx -> {
                     mod.toggleEnabled();
                     return 1;
                 }))
-                .then(Commands.literal("pass").executes(ctx -> {
+                .then(ClientCommandManager.literal("pass").executes(ctx -> {
                     mod.autoLogin();
                     return 1;
                 }))
-                .then(Commands.literal("reg")
+                .then(ClientCommandManager.literal("reg")
                         .executes(ctx -> {
                             mod.registerRandom(null);
                             return 1;
                         })
-                        .then(Commands.argument("length", StringArgumentType.word()).executes(ctx -> {
+                        .then(ClientCommandManager.argument("length", StringArgumentType.word()).executes(ctx -> {
                             mod.registerRandom(StringArgumentType.getString(ctx, "length"));
                             return 1;
                         })))
-                .then(Commands.literal("yes").executes(ctx -> {
+                .then(ClientCommandManager.literal("yes").executes(ctx -> {
                     mod.confirmSave();
                     return 1;
                 }))
-                .then(Commands.literal("no").executes(ctx -> {
+                .then(ClientCommandManager.literal("no").executes(ctx -> {
                     mod.cancelSave();
                     return 1;
                 }))
-                .then(Commands.literal("lang")
+                .then(ClientCommandManager.literal("lang")
                         .executes(ctx -> {
                             mod.showLanguage();
                             return 1;
                         })
-                        .then(Commands.argument("language", StringArgumentType.word())
+                        .then(ClientCommandManager.argument("language", StringArgumentType.word())
                                 .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Lang.codes(), builder))
                                 .executes(ctx -> {
                                     mod.setLanguage(StringArgumentType.getString(ctx, "language"));
                                     return 1;
                                 })))
-                .then(Commands.literal("customlang")
-                        .then(Commands.argument("name", StringArgumentType.word())
+                .then(ClientCommandManager.literal("customlang")
+                        .then(ClientCommandManager.argument("name", StringArgumentType.word())
                                 .executes(ctx -> {
                                     mod.createCustomLanguage(StringArgumentType.getString(ctx, "name"), null);
                                     return 1;
                                 })
-                                .then(Commands.argument("base", StringArgumentType.word())
+                                .then(ClientCommandManager.argument("base", StringArgumentType.word())
                                         .suggests((ctx, builder) -> SharedSuggestionProvider.suggest(Lang.codes(), builder))
                                         .executes(ctx -> {
                                             mod.createCustomLanguage(StringArgumentType.getString(ctx, "name"),
@@ -72,22 +72,22 @@ public final class CommandSystem {
                                             return 1;
                                         })))));
 
-        dispatcher.register(Commands.literal("ap").executes(ctx -> {
+        dispatcher.register(ClientCommandManager.literal("ap").executes(ctx -> {
             mod.toggleEnabled();
             return 1;
         }));
 
-        dispatcher.register(Commands.literal("spass").executes(ctx -> {
+        dispatcher.register(ClientCommandManager.literal("spass").executes(ctx -> {
             mod.autoLogin();
             return 1;
         }));
 
-        dispatcher.register(Commands.literal("sreg")
+        dispatcher.register(ClientCommandManager.literal("sreg")
                 .executes(ctx -> {
                     mod.registerRandom(null);
                     return 1;
                 })
-                .then(Commands.argument("length", StringArgumentType.word()).executes(ctx -> {
+                .then(ClientCommandManager.argument("length", StringArgumentType.word()).executes(ctx -> {
                     mod.registerRandom(StringArgumentType.getString(ctx, "length"));
                     return 1;
                 })));
@@ -98,9 +98,9 @@ public final class CommandSystem {
         registerPasswordPassthrough(dispatcher, "register");
     }
 
-    private void registerPasswordPassthrough(CommandDispatcher<CommandSourceStack> dispatcher, String name) {
-        dispatcher.register(Commands.literal(name)
-                .then(Commands.argument("args", StringArgumentType.greedyString()).executes(ctx -> {
+    private void registerPasswordPassthrough(CommandDispatcher<FabricClientCommandSource> dispatcher, String name) {
+        dispatcher.register(ClientCommandManager.literal(name)
+                .then(ClientCommandManager.argument("args", StringArgumentType.greedyString()).executes(ctx -> {
                     if (!chatSystem.isInternalCommand()) {
                         mod.rememberPassword(StringArgumentType.getString(ctx, "args"));
                     }

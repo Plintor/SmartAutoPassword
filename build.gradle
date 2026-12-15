@@ -1,60 +1,59 @@
 plugins {
-    id 'java'
-    id 'idea'
-    id 'eclipse'
+    id 'fabric-loom' version '1.7.4'
     id 'maven-publish'
-    id 'net.minecraftforge.gradle' version '[7.0.3,8)'
 }
 
-version = '0.8-1.21.11-Forge'
+version = '0.8-1.20.1-Fabric'
 group = 'me.plinto.smartpassword'
 
 base {
     archivesName = 'SmartAutoPassword'
 }
 
-// Minecraft 1.20.5+ requires Java 21.
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
-
-minecraft {
-    mappings channel: 'official', version: '1.21.11'
-
-    runs {
-        configureEach {
-            workingDir = layout.projectDirectory.dir('run')
-            systemProperty 'forge.logging.markers', 'REGISTRIES'
-            systemProperty 'forge.logging.console.level', 'debug'
-        }
-
-        register('client') {
-            systemProperty 'forge.enabledGameTestNamespaces', 'smartpassword'
-        }
-
-        register('server') {
-            systemProperty 'forge.enabledGameTestNamespaces', 'smartpassword'
-            args '--nogui'
-        }
-    }
+// Minecraft 1.20.1 requires Java 17.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
-    minecraft.mavenizer(it)
-    maven fg.forgeMaven
-    maven fg.minecraftLibsMaven
     mavenCentral()
 }
 
 dependencies {
-    implementation minecraft.dependency('net.minecraftforge:forge:1.21.11-61.2.5')
+    minecraft "com.mojang:minecraft:1.20.1"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:0.16.14"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.92.13+1.20.1"
+}
 
-    // Mojang ships jopt-simple 5.0.4, but some transitive dependencies request 6.0+.
-    implementation('net.sf.jopt-simple:jopt-simple:5.0.4') { version { strictly '5.0.4' } }
+processResources {
+    inputs.property 'version', project.version
+
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+java {
+    withSourcesJar()
+}
+
+jar {
+    from('LICENSE.txt') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
 }
 
 publishing {
     publications {
         mavenJava(MavenPublication) {
-            artifact jar
+            artifact remapJar
         }
     }
     repositories {
@@ -62,8 +61,4 @@ publishing {
             url = layout.projectDirectory.dir('mcmodsrepo').asFile.toURI()
         }
     }
-}
-
-tasks.withType(JavaCompile).configureEach {
-    options.encoding = 'UTF-8'
 }

@@ -1,15 +1,11 @@
 package me.plinto.smartpassword;
 
-import net.minecraftforge.client.event.RegisterClientCommandsEvent;
-import net.minecraftforge.client.event.SystemMessageReceivedEvent;
-import net.minecraftforge.eventbus.api.bus.BusGroup;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.loader.api.FabricLoader;
 
-@Mod("smartpassword")
-public class SmartAutoPassword {
+public class SmartAutoPassword implements ClientModInitializer {
     private final FileSystem fileSystem;
     private final ConfigSystem configSystem;
     private final ChatSystem chatSystem;
@@ -17,22 +13,21 @@ public class SmartAutoPassword {
     private final PasswordLogic passwordLogic;
     private final CommandSystem commandSystem;
 
-    public SmartAutoPassword(FMLJavaModLoadingContext context) {
-        fileSystem = new FileSystem(FMLPaths.CONFIGDIR.get().resolve(FileSystem.STORAGE_FOLDER));
+    public SmartAutoPassword() {
+        fileSystem = new FileSystem(FabricLoader.getInstance().getConfigDir().resolve(FileSystem.STORAGE_FOLDER));
         configSystem = new ConfigSystem(fileSystem.storageDir());
         chatSystem = new ChatSystem();
         langSystem = new LangSystem(configSystem, chatSystem, fileSystem);
         passwordLogic = new PasswordLogic(fileSystem, chatSystem, langSystem);
         commandSystem = new CommandSystem(this, chatSystem);
-        BusGroup modBus = context.getModBusGroup();
-        FMLClientSetupEvent.getBus(modBus).addListener(this::setup);
     }
 
-    private void setup(FMLClientSetupEvent event) {
-        RegisterClientCommandsEvent.BUS.addListener(e -> commandSystem.register(e.getDispatcher()));
-        SystemMessageReceivedEvent.BUS.addListener(e -> {
+    @Override
+    public void onInitializeClient() {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> commandSystem.register(dispatcher));
+        ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (configSystem.isEnabled()) {
-                passwordLogic.autoLoginFromChat(e.getMessage().getString());
+                passwordLogic.autoLoginFromChat(message.getString());
             }
         });
 

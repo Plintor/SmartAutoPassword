@@ -1,10 +1,6 @@
 {
     "pack": {
         "description": "SmartAutoPassword resources",
-        "min_format": [
-            75,
-            0
-        ],
-        "max_format": 94
+        "pack_format": 15
     }
 }

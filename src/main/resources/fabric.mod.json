@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "smartpassword",
+  "version": "${version}",
+  "name": "SmartAutoPassword",
+  "description": "Автоматически вводит пароли",
+  "authors": [
+    "Plinto"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "me.plinto.smartpassword.SmartAutoPassword"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "fabric-api": "*",
+    "minecraft": "~1.20.1",
+    "java": ">=17"
+  }
+}
