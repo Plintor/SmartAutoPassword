@@ -3,7 +3,7 @@ plugins {
     id 'maven-publish'
 }
 
-version = '0.8-1.21.1-fabric'
+version = '0.8-1.21.4-fabric'
 group = 'me.plinto.smartpassword'
 
 base {
@@ -20,10 +20,10 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:1.21.1"
+    minecraft "com.mojang:minecraft:1.21.4"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:0.16.14"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:0.116.19+1.21.1"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4"
 }
 
 processResources {
