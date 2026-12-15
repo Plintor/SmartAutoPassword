@@ -3,16 +3,17 @@ plugins {
     id 'maven-publish'
 }
 
-version = '0.8-1.21.4-fabric'
+version = '0.8-1.20.1-1.21.11-Fabric'
 group = 'me.plinto.smartpassword'
 
 base {
     archivesName = 'SmartAutoPassword'
 }
 
+// Java 17 bytecode runs on Java 17+ (required across Minecraft 1.20.1-1.21.11).
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
 }
 
 repositories {
@@ -20,10 +21,12 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:1.21.4"
+    // Compiled against 1.20.4 with Java 17: the resulting bytecode is identical
+    // (intermediary names and Fabric API descriptors) across 1.20.1-1.21.11.
+    minecraft "com.mojang:minecraft:1.20.4"
     mappings loom.officialMojangMappings()
     modImplementation "net.fabricmc:fabric-loader:0.16.14"
-    modImplementation "net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4"
 }
 
 processResources {
@@ -36,7 +39,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 21
+    options.release = 17
 }
 
 java {
